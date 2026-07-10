@@ -80,6 +80,9 @@ filters into separate parts would have an obfuscating effect.
 :ref:`MetOfficeRelativeHumidityCorrection <MetOfficeRelativeHumidityCorrection>`
   Produce correction to Met Office relative humidity H(x).
 
+:ref:`ModelHeightAdjustedAirTemperature <ModelHeightAdjustedAirTemperature>`
+  Adjust a surface observation from station height to model surface height using a constant or local lapse rate
+
 :ref:`ModelLevelIndex <ModelLevelIndex>`
   Given observed and model values of a chosen vertical coordinate, return the index at which each observed value lies in its equivalent model column.
 
@@ -238,6 +241,7 @@ filters into separate parts would have an obfuscating effect.
    InterChannelConsistencyCheck
    LinearTimeInterpolate
    MetOfficeRelativeHumidityCorrection
+   ModelHeightAdjustedAirTemperature
    ModelLevelIndex
    MPIRank
    NearSSTRetCheckIR
