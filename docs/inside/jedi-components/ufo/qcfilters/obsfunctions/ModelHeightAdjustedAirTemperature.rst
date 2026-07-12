@@ -23,6 +23,12 @@ Two lapse rate modes are supported:
 - **local**: Computes the lapse rate from the model temperature profile between two specified
   model levels near the surface, with optional bounds clamping.
 
+.. note::
+
+   Internally, JEDI uses lapse rates in units of K/m. However, to improve readability and reduce
+   the risk of typos, the YAML configuration accepts lapse rate values in **K/km**. The conversion
+   to K/m is performed automatically.
+
 Options
 -------
 
