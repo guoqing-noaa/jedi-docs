@@ -4,7 +4,7 @@ ModelHeightAdjustedAirTemperature
 =================================
 
 The :code:`ModelHeightAdjustedAirTemperature` ObsFunction adjusts a surface observation value
-from station height to model surface height using a temperature lapse rate correction.
+from station height to model height using a temperature lapse rate correction.
 
 The adjustment formula is:
 
