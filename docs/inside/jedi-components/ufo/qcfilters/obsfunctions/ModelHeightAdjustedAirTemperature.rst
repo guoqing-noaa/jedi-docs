@@ -13,11 +13,13 @@ The adjustment formula is:
    T_{\text{adjusted}} = T_{\text{obs}} + \Gamma \times (Z_{\text{station}} - Z_{\text{model}})
 
 where :math:`\Gamma` is the lapse rate (K/m), :math:`Z_{\text{station}}` is the observation station
-height, and :math:`Z_{\text{model}}` is the model surface height.
+height, and :math:`Z_{\text{model}}` is the model height (with optional offset applied).
 
 Two lapse rate modes are supported:
 
-- **constant** (default): Uses a fixed lapse rate, configurable in K/km (default 6.5 K/km).
+- **constant** (default): Uses a fixed lapse rate. When the :code:`temperature lapse rate in K/km`
+  block is provided, the :code:`value` parameter specifies the rate in K/km. When the block is
+  omitted entirely, the standard lapse rate from :code:`Constants::Lclr` (unit: K/m) is used.
 - **local**: Computes the lapse rate from the model temperature profile between two specified
   model levels near the surface, with optional bounds clamping.
 
@@ -26,10 +28,24 @@ Options
 
 * :code:`elevation` *(required)*: The station elevation variable
   (e.g. :code:`MetaData/stationElevation`).
-* :code:`obs variable name` *(optional, default: "airTemperatureAt2M")*: Name of the observation
-  variable to adjust. The function reads :code:`ObsValue/<obs variable name>`.
-* :code:`temperature lapse rate` *(optional)*: A nested block configuring the lapse rate.
-  If omitted, the default constant lapse rate of 6.5 K/km is used.
+* :code:`observed variable` *(optional)*: A nested block specifying the observation variable to
+  adjust. If omitted, defaults to :code:`ObsValue/airTemperatureAt2M`.
+
+  * :code:`name` *(optional, default: "ObsValue/airTemperatureAt2M")*: Full variable name in
+    :code:`group/variable` format.
+
+* :code:`model height` *(optional)*: A nested block configuring the model reference height.
+  If omitted, defaults to terrain height with no offset.
+
+  * :code:`option` *(optional, default: "terrain")*: Either :code:`"terrain"` (model orography
+    from :code:`GeoVaLs/height_above_mean_sea_level_at_surface`) or :code:`"lowestModelLevel"`
+    (height of the lowest model level from :code:`GeoVaLs/height_above_mean_sea_level`).
+  * :code:`offset in meters` *(optional, default: 0.0)*: A constant offset (in meters) added to
+    the model height before computing the adjustment. This can be used, for example, to account
+    for the fact that station observations are typically a few meters above the terrain.
+
+* :code:`temperature lapse rate in K/km` *(optional)*: A nested block configuring the lapse rate.
+  If omitted entirely, the standard lapse rate (:code:`Constants::Lclr`) is used.
 
   * :code:`option` *(optional, default: "constant")*: Either :code:`"constant"` or :code:`"local"`.
   * :code:`value` *(optional, default: 6.5)*: Constant lapse rate value in K/km. Used when
@@ -47,9 +63,11 @@ Options
 Required GeoVaLs
 ----------------
 
-* :code:`GeoVaLs/height_above_mean_sea_level_at_surface` — always required.
-* :code:`GeoVaLs/air_temperature` — required when :code:`option` is :code:`"local"`.
-* :code:`GeoVaLs/height_above_mean_sea_level` — required when :code:`option` is :code:`"local"`.
+* :code:`GeoVaLs/height_above_mean_sea_level_at_surface` — required when :code:`model height`
+  :code:`option` is :code:`"terrain"` (default).
+* :code:`GeoVaLs/height_above_mean_sea_level` — required when :code:`model height` :code:`option`
+  is :code:`"lowestModelLevel"`, or when lapse rate :code:`option` is :code:`"local"`.
+* :code:`GeoVaLs/air_temperature` — required when lapse rate :code:`option` is :code:`"local"`.
 
 These are requested automatically via :code:`requiredVariables()` and do not need additional YAML
 configuration.
@@ -57,14 +75,13 @@ configuration.
 Examples
 --------
 
-**Default behaviour** (constant 6.5 K/km, backward-compatible):
+**Default behaviour** (terrain height, standard lapse rate, backward-compatible):
 
 .. code-block:: yaml
 
    - filter: Variable Assignment
      assignments:
      - name: DerivedObsValue/airTemperatureAt2M
-       type: float
        function:
          name: ObsFunction/ModelHeightAdjustedAirTemperature
          options:
@@ -78,15 +95,45 @@ Examples
    - filter: Variable Assignment
      assignments:
      - name: DerivedObsValue/airTemperatureAt2M
-       type: float
        function:
          name: ObsFunction/ModelHeightAdjustedAirTemperature
          options:
            elevation:
              name: MetaData/stationElevation
-           temperature lapse rate:
+           temperature lapse rate in K/km:
              option: constant
              value: 5.0
+
+**Using lowest model level with an offset**:
+
+.. code-block:: yaml
+
+   - filter: Variable Assignment
+     assignments:
+     - name: DerivedObsValue/airTemperatureAt2M
+       function:
+         name: ObsFunction/ModelHeightAdjustedAirTemperature
+         options:
+           elevation:
+             name: MetaData/stationElevation
+           model height:
+             option: lowestModelLevel
+             offset in meters: 2.0
+
+**Custom observed variable**:
+
+.. code-block:: yaml
+
+   - filter: Variable Assignment
+     assignments:
+     - name: DerivedObsValue/airTemperatureAt2M
+       function:
+         name: ObsFunction/ModelHeightAdjustedAirTemperature
+         options:
+           elevation:
+             name: MetaData/stationElevation
+           observed variable:
+             name: ObsValue/airTemperatureAt2M
 
 **Local lapse rate** computed between model levels 1 and 10 (counted from surface), with bounds:
 
@@ -95,14 +142,12 @@ Examples
    - filter: Variable Assignment
      assignments:
      - name: DerivedObsValue/airTemperatureAt2M
-       type: float
        function:
          name: ObsFunction/ModelHeightAdjustedAirTemperature
          options:
            elevation:
              name: MetaData/stationElevation
-           obs variable name: airTemperatureAt2M
-           temperature lapse rate:
+           temperature lapse rate in K/km:
              option: local
              level1: 1
              level2: 10
@@ -116,6 +161,11 @@ Notes
 - Level indices are 1-based and counted from the surface upward (level 1 is the first model level
   above the surface).
 - When using :code:`"local"` mode, if the height difference between the two levels is less than 1 m,
-  the standard lapse rate (6.5 K/km) is used as a fallback to avoid numerical instability.
+  the standard lapse rate (:code:`Constants::Lclr`) is used as a fallback to avoid numerical
+  instability.
 - When :code:`bounds` are specified, the computed local lapse rate is clamped to
   :code:`[minvalue, maxvalue]` before applying the adjustment.
+- When the :code:`model height` block is omitted, the model terrain height
+  (:code:`GeoVaLs/height_above_mean_sea_level_at_surface`) is used with zero offset.
+- The :code:`offset in meters` value is added to the model height before computing the height
+  difference :math:`Z_{\text{station}} - Z_{\text{model}}`.
