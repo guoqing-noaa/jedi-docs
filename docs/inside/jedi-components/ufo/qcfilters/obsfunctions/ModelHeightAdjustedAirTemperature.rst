@@ -3,7 +3,7 @@
 ModelHeightAdjustedAirTemperature
 =================================
 
-The :code:`ModelHeightAdjustedAirTemperature` ObsFunction adjusts a surface observation value
+The :code:`ModelHeightAdjustedAirTemperature` ObsFunction adjusts a surface observation Temperature value
 from station height to model height using a temperature lapse rate correction.
 
 The adjustment formula is:
@@ -15,10 +15,10 @@ The adjustment formula is:
 where :math:`\Gamma` is the lapse rate (K/m), :math:`Z_{\text{station}}` is the observation station
 height, and :math:`Z_{\text{model}}` is the model height (with optional offset applied).
 
-Two lapse rate modes are supported:
+Two lapse rate options are supported:
 
 - **constant** (default): Uses a fixed lapse rate. When the :code:`temperature lapse rate in K/km`
-  block is provided, the :code:`value` parameter specifies the rate in K/km. When the block is
+  parameters block is provided, the :code:`value` parameter specifies the rate in K/km. When the parameters block is
   omitted entirely, the standard lapse rate from :code:`Constants::Lclr` (unit: K/m) is used.
 - **local**: Computes the lapse rate from the model temperature profile between two specified
   model levels near the surface, with optional bounds clamping.
