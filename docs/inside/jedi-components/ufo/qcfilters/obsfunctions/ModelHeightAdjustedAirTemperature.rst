@@ -81,7 +81,7 @@ configuration.
 Examples
 --------
 
-**Default behaviour** (terrain height, standard lapse rate, backward-compatible):
+**Default behaviour** (terrain height, standard lapse rate :code:`Constants::Lclr`, backward-compatible):
 
 .. code-block:: yaml
 
