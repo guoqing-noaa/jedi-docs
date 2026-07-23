@@ -599,22 +599,22 @@ By default, filters are applied only before the first iteration of the outer loo
       threshold: 0.25
 
 
-.. _filter-nametag:
+.. _filter-identifier:
 
-Nametag
--------
+Identifier
+----------
 
-The optional :code:`nametag` block can be added to assign a unique :code:`filter id` to each filter in an observation space, enabling optional logging to the JEDI log file and/or creation of diagnostic flags in the output IODA files based on this unique identifier.
+The optional :code:`identifier` block can be added to assign a unique :code:`name` to each filter in an observation space, enabling optional logging to the JEDI log file and/or creation of diagnostic flags in the output IODA files based on this unique identifier.
 
 Options
 ^^^^^^^
 
-* :code:`filter id` *(required)*: A unique string identifier for this filter instance within an observation space. Used in log messages and diagnostic flag group names. It is recommended to use CamelCase, following the naming convention of ObsFunctions (e.g., :code:`ObsErrorFactorPressureCheck`).
+* :code:`name` *(required)*: A unique string identifier for this filter instance within an observation space. Used in log messages and diagnostic flag group names. It is recommended to use CamelCase, following the naming convention of ObsFunctions (e.g., :code:`ObsErrorFactorPressureCheck`).
 * :code:`logging` *(optional, default: false)*: If :code:`true`, the filter will log to :code:`oops::Log::info()` how many observations are flagged by it. The log line has the format:
 
   .. code-block:: text
 
-      FilterID [<filter id>] <obs space name> loop<iteration> <variable>: flagged N (newly M) out of T obs
+      FilterID [<identififer.name>] <obs space name> outerLoop<iteration> <variable>: flagged N (newly M) out of T obs
 
   where:
 
@@ -628,7 +628,7 @@ Options
      :code:`pass` to rejected in the current invocation. Observations already rejected in a
      previous outer loop will appear in the "flagged" count but not in "newly".
 
-* :code:`diagnostic flag` *(optional, default: false)*: If :code:`true`, the filter writes per-observation boolean flags to the output IODA file under the group :code:`DiagnosticFlags/<filter id><iteration>/<variable>`. This allows post-processing tools to identify exactly which observations were flagged by each filter at each outer loop iteration.
+* :code:`diagnostic flag` *(optional, default: false)*: If :code:`true`, the filter writes per-observation boolean flags to the output IODA file under the group :code:`DiagnosticFlags/<identifier.name><iteration>/<variable>`. This allows post-processing tools to identify exactly which observations were flagged by each filter at each outer loop iteration.
 
 Example
 ^^^^^^^
@@ -637,8 +637,8 @@ Example
 
     # Online regional domain check
     - filter: Bounds Check
-      nametag:
-        filter id: OnlineRegionalDomainCheck
+      identifier:
+        name: OnlineRegionalDomainCheck
         logging: true
         diagnostic flag: true
       filter variables:
@@ -652,6 +652,6 @@ This produces log output such as:
 
 .. code-block:: text
 
-    FilterID [OnlineRegionalDomainCheck] aircar_t133 loop0 airTemperature: flagged 54 (newly 54) out of 25724 obs
+    FilterID [OnlineRegionalDomainCheck] aircar_t133 outerLoop0 airTemperature: flagged 54 (newly 54) out of 25724 obs
 
 and writes diagnostic flags to the output IODA file under :code:`DiagnosticFlags/OnlineRegionalDomainCheck0/airTemperature`.
