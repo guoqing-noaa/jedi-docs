@@ -88,6 +88,7 @@ Examples
    - filter: Variable Assignment
      assignments:
      - name: DerivedObsValue/airTemperatureAt2M
+       type: float
        function:
          name: ObsFunction/ModelHeightAdjustedAirTemperature
          options:
@@ -101,6 +102,7 @@ Examples
    - filter: Variable Assignment
      assignments:
      - name: DerivedObsValue/airTemperatureAt2M
+       type: float
        function:
          name: ObsFunction/ModelHeightAdjustedAirTemperature
          options:
@@ -117,6 +119,7 @@ Examples
    - filter: Variable Assignment
      assignments:
      - name: DerivedObsValue/airTemperatureAt2M
+       type: float
        function:
          name: ObsFunction/ModelHeightAdjustedAirTemperature
          options:
@@ -133,6 +136,7 @@ Examples
    - filter: Variable Assignment
      assignments:
      - name: DerivedObsValue/airTemperatureAt2M
+       type: float
        function:
          name: ObsFunction/ModelHeightAdjustedAirTemperature
          options:
@@ -148,6 +152,7 @@ Examples
    - filter: Variable Assignment
      assignments:
      - name: DerivedObsValue/airTemperatureAt2M
+       type: float
        function:
          name: ObsFunction/ModelHeightAdjustedAirTemperature
          options:
