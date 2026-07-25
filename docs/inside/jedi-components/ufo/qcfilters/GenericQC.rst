@@ -429,6 +429,103 @@ This filter behaves like the exact opposite of Domain Check: it rejects all obse
          name: MetaData/stationIdentification
        is_in: 1, 7, 100-199
 
+.. _sharedlistcheck-filter:
+
+SharedListCheck Filter
+----------------------
+
+This filter screens observations against shared lookup lists loaded from external YAML files. It supports aircraft reject lists, mesonet use lists, trusted provider lists, and similar use cases. Lists are cached in memory — multiple filters referencing the same file only read it once.
+
+The filter flags observations based on whether their metadata (e.g., station ID, provider) matches entries in the list. The user controls what happens to flagged observations via the standard :code:`action` block.
+
+Configuration options:
+
+* :code:`shared list file` *(required)*: Path to the shared list YAML file.
+* :code:`observation key` *(required)*: Observation metadata variable to match against the list entries (e.g., :code:`MetaData/stationIdentification`).
+* :code:`observation subkey` *(optional)*: Second metadata variable for compound matching (e.g., :code:`MetaData/dataSubprovider`). Only used with compound list files.
+* :code:`flag mode` *(required)*: Either :code:`flag matched` (flag observations that ARE in the list) or :code:`flag unmatched` (flag observations that are NOT in the list).
+
+Shared list file format
+^^^^^^^^^^^^^^^^^^^^^^^
+
+List files use a per-variable format. Top-level keys are variable names, values are lists of entries (both flow-style and block-style YAML lists are supported).
+
+**Simple lists** (single key matching):
+
+.. code-block:: yaml
+
+    # aircraft_reject.yaml
+    airTemperature:
+      - "00000320"
+      - "N215AK"
+    windEastward: ["N301UP", "00000400"]
+
+**Compound lists** (key + subkey matching):
+
+.. code-block:: yaml
+
+    # mesonet_trusted_providers.yaml
+    _providers: &trusted
+      - provider: FL-Meso
+        subprovider: FAWN
+      - provider: OK-Meso
+        subprovider: all    # matches any subprovider
+
+    airTemperature: *trusted
+
+Example 1: Reject list
+^^^^^^^^^^^^^^^^^^^^^^^
+
+Reject observations whose station IDs are in the reject list:
+
+.. code-block:: yaml
+
+    - filter: SharedListCheck
+      shared list file: aircraft_reject.yaml
+      observation key: MetaData/stationIdentification
+      flag mode: flag matched
+      action:
+        name: reject
+      filter variables:
+      - name: airTemperature
+
+Example 2: Use list
+^^^^^^^^^^^^^^^^^^^^
+
+Reject observations whose station IDs are NOT in the use list:
+
+.. code-block:: yaml
+
+    - filter: SharedListCheck
+      shared list file: mesonet_use.yaml
+      observation key: MetaData/stationIdentification
+      flag mode: flag unmatched
+      action:
+        name: reject
+      filter variables:
+      - name: airTemperature
+
+Example 3: Trusted providers (accept back)
+^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+Accept back previously rejected observations from trusted providers:
+
+.. code-block:: yaml
+
+    - filter: SharedListCheck
+      shared list file: mesonet_trusted_providers.yaml
+      observation key: MetaData/dataProvider
+      observation subkey: MetaData/dataSubprovider
+      flag mode: flag matched
+      action:
+        name: accept
+      filter variables:
+      - name: airTemperature
+
+.. note::
+
+    The same list file can be referenced by multiple filters across different observation spaces. The file is read once and cached for the duration of the program.
+
 .. _rejectlist-filter:
 
 RejectList Filter
