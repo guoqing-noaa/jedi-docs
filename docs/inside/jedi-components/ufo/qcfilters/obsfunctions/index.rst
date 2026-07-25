@@ -204,6 +204,9 @@ filters into separate parts would have an obfuscating effect.
 :ref:`TimeBinner <TimeBinner>`
   Assign observations to discrete time bins, returning an integer bin number and optionally writing a bin label timestamp to the ObsSpace
 
+:ref:`TimeOffsetFromDateTime <TimeOffsetFromDateTime>`
+  Compute time offset in seconds from MetaData/dateTime relative to a user-specified reference time
+
 :ref:`TropopauseEstimate <TropopauseEstimate>`
   First-guess extimate of tropopause pressure from climatology
 
@@ -285,6 +288,7 @@ filters into separate parts would have an obfuscating effect.
    StableLayersCloudTopPressure
    SymmCldImpact
    TimeBinner
+   TimeOffsetFromDateTime
    TropopauseEstimate
    TropopauseHeight
    VisibilityDiagnostic
